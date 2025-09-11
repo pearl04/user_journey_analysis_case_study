@@ -1,0 +1,47 @@
+version: 2
+models:
+  - name: stg_users
+    columns:
+      - name: user_id
+        tests: [not_null, unique]
+      - name: signup_ts
+        tests: [not_null]
+
+  - name: stg_events
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              name: relationships
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+      - name: event_name
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_values
+              arguments:
+                values:
+                  - signup
+                  - verify_email
+                  - start_kyc
+                  - submit_kyc
+                  - kyc_approved
+                  - kyc_rejected
+                  - create_vault
+                  - first_transaction
+
+  - name: stg_transactions
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              name: relationships
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+      - name: first_txn_ts
+        tests: [not_null]
