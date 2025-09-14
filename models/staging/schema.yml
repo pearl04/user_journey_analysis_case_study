@@ -1,11 +1,15 @@
 version: 2
+
 models:
   - name: stg_users
     columns:
       - name: user_id
-        tests: [not_null, unique]
+        tests:
+          - not_null
+          - unique
       - name: signup_ts
-        tests: [not_null]
+        tests:
+          - not_null
 
   - name: stg_events
     columns:
@@ -13,25 +17,21 @@ models:
         tests:
           - not_null
           - relationships:
-              name: relationships
-              arguments:
-                to: ref('stg_users')
-                field: user_id
+              to: ref('stg_users')
+              field: user_id
       - name: event_name
         tests:
           - not_null
           - accepted_values:
-              name: accepted_values
-              arguments:
-                values:
-                  - signup
-                  - verify_email
-                  - start_kyc
-                  - submit_kyc
-                  - kyc_approved
-                  - kyc_rejected
-                  - create_vault
-                  - first_transaction
+              values:
+                - signup
+                - verify_email
+                - start_kyc
+                - submit_kyc
+                - kyc_approved
+                - kyc_rejected
+                - create_vault
+                - first_transaction
 
   - name: stg_transactions
     columns:
@@ -39,9 +39,25 @@ models:
         tests:
           - not_null
           - relationships:
-              name: relationships
-              arguments:
-                to: ref('stg_users')
-                field: user_id
+              to: ref('stg_users')
+              field: user_id
       - name: first_txn_ts
-        tests: [not_null]
+        tests:
+          - not_null
+
+  - name: onboarding_user_snapshot
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+          - unique
+
+  - name: onboarding_funnel_daily
+    columns:
+      - name: signup_date
+        tests:
+          - not_null
+      - name: activation_rate
+        description: "Proportion of signups who created a vault"
+      - name: post_activation_txn_rate
+        description: "Proportion of activated users who completed a transaction"
